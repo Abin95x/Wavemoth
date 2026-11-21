@@ -63,17 +63,17 @@ fun PillButton(
             .alpha(if (enabled) 1f else 0.4f)
             .height(42.dp)
             .clip(PillShape)
-            .then(if (filled) Modifier.background(WavemothColors.RedDeep) else Modifier.border(1.dp, WavemothColors.Hairline, PillShape))
+            .then(if (filled) Modifier.background(WavemothColors.AccentFill) else Modifier.border(1.dp, WavemothColors.Hairline, PillShape))
             .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(start = if (icon != null) 14.dp else 20.dp, end = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = if (filled) androidx.compose.ui.graphics.Color.White else WavemothColors.TextPrimary, modifier = Modifier.size(20.dp))
+            Icon(icon, null, tint = if (filled) WavemothColors.OnAccent else WavemothColors.TextPrimary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(6.dp))
         }
-        Text(text, style = MaterialTheme.typography.titleSmall, color = if (filled) androidx.compose.ui.graphics.Color.White else WavemothColors.TextPrimary)
+        Text(text, style = MaterialTheme.typography.titleSmall, color = if (filled) WavemothColors.OnAccent else WavemothColors.TextPrimary)
     }
 }
 
@@ -90,7 +90,7 @@ fun DownloadAllButton(songs: List<Song>) {
     val active = songs.count { all[it.id] == DownloadStatus.Queued || all[it.id] == DownloadStatus.Downloading }
     when {
         total > 0 && done == total -> IconButton(onClick = { Toast.makeText(context, "All $total songs are downloaded", Toast.LENGTH_SHORT).show() }) {
-            Icon(Icons.Filled.DownloadDone, "All songs downloaded", tint = WavemothColors.Red)
+            Icon(Icons.Filled.DownloadDone, "All songs downloaded", tint = WavemothColors.Accent)
         }
         active > 0 -> {
             val fraction by animateFloatAsState(done.toFloat() / total, tween(Motion.SLOW), label = "dlRing")
@@ -98,7 +98,7 @@ fun DownloadAllButton(songs: List<Song>) {
                 CircularProgressIndicator(
                     progress = { fraction },
                     modifier = Modifier.size(22.dp),
-                    color = WavemothColors.Red,
+                    color = WavemothColors.Accent,
                     trackColor = WavemothColors.Hairline,
                     strokeWidth = 2.dp,
                 )

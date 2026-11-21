@@ -84,14 +84,14 @@ fun SongOptionsSheet(
             if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
             if (liked) "Remove from Liked Songs" else "Add to Liked Songs",
             act(onToggleLike),
-            tint = if (liked) WavemothColors.Red else WavemothColors.TextSecondary,
+            tint = if (liked) WavemothColors.Accent else WavemothColors.TextSecondary,
         )
         OptionRow(Icons.AutoMirrored.Filled.PlaylistAdd, "Add to playlist", act(onAddToPlaylist))
         if (inPlaylist) OptionRow(Icons.Filled.RemoveCircleOutline, "Remove from this playlist", act(onRemoveFromPlaylist))
         OptionRow(Icons.Filled.SkipNext, "Play next", act(onPlayNext))
         OptionRow(Icons.AutoMirrored.Filled.QueueMusic, "Add to queue", act(onAddToQueue))
         when (rememberDownloadStatus(s.id)) {
-            DownloadStatus.Done -> OptionRow(Icons.Filled.DownloadDone, "Remove download", act(onRemoveDownload), tint = WavemothColors.Red)
+            DownloadStatus.Done -> OptionRow(Icons.Filled.DownloadDone, "Remove download", act(onRemoveDownload), tint = WavemothColors.Accent)
             DownloadStatus.Queued, DownloadStatus.Downloading -> OptionRow(Icons.Filled.Close, "Cancel download", act(onRemoveDownload))
             else -> OptionRow(Icons.Filled.Download, "Download", act(onDownload))
         }
@@ -174,9 +174,9 @@ fun NameDialog(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = WavemothColors.Red,
+                focusedBorderColor = WavemothColors.Accent,
                 unfocusedBorderColor = WavemothColors.Hairline,
-                cursorColor = WavemothColors.Red,
+                cursorColor = WavemothColors.Accent,
                 focusedTextColor = WavemothColors.TextPrimary,
                 unfocusedTextColor = WavemothColors.TextPrimary,
                 focusedPlaceholderColor = WavemothColors.TextTertiary,
@@ -185,7 +185,7 @@ fun NameDialog(
         )
         Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onDismiss) { Text("Cancel", color = WavemothColors.TextSecondary) }
-            TextButton(onClick = { onConfirm(name) }) { Text(confirmLabel, color = WavemothColors.Red) }
+            TextButton(onClick = { onConfirm(name) }) { Text(confirmLabel, color = WavemothColors.Accent) }
         }
     }
 }
@@ -205,7 +205,7 @@ fun ConfirmDialog(
         Text(message, style = MaterialTheme.typography.bodyMedium, color = WavemothColors.TextSecondary)
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = onDismiss) { Text("Cancel", color = WavemothColors.TextSecondary) }
-            TextButton(onClick = { onConfirm(); onDismiss() }) { Text(confirmLabel, color = WavemothColors.Red) }
+            TextButton(onClick = { onConfirm(); onDismiss() }) { Text(confirmLabel, color = WavemothColors.Accent) }
         }
     }
 }

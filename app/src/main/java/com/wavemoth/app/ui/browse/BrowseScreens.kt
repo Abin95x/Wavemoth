@@ -1,5 +1,6 @@
 package com.wavemoth.app.ui.browse
 
+import com.wavemoth.app.ui.components.card
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -151,10 +152,12 @@ fun ArtistScreen(name: String, image: String, onOpenAlbum: (YouTubeSource.Remote
 
 @Composable
 private fun AlbumCard(album: YouTubeSource.RemotePlaylist, onClick: () -> Unit) {
-    Column(Modifier.width(136.dp).pressClick(onClick = onClick), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.width(148.dp).pressClick(onClick = onClick).card().padding(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Artwork(album.thumbnail, Modifier.fillMaxWidth().aspectRatio(1f).padding(bottom = 6.dp), RoundedCornerShape(10.dp))
-        Text(album.name, style = MaterialTheme.typography.titleSmall, color = WavemothColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text("Album", style = MaterialTheme.typography.bodySmall, color = WavemothColors.TextSecondary)
+        Column(Modifier.padding(horizontal = 6.dp).padding(bottom = 4.dp)) {
+            Text(album.name, style = MaterialTheme.typography.titleSmall, color = WavemothColors.TextPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Album", style = MaterialTheme.typography.bodySmall, color = WavemothColors.TextSecondary)
+        }
     }
 }
 
@@ -260,8 +263,8 @@ fun RemotePlaylistScreen(url: String, title: String, onBack: () -> Unit) {
                     onShuffle = { actions.play(state.songs.shuffled(), 0, name) },
                     actions = {
                         when {
-                            state.saving -> CircularProgressIndicator(Modifier.padding(13.dp).size(22.dp), color = WavemothColors.Red, strokeWidth = 2.dp)
-                            state.savedId != null -> Icon(Icons.Filled.CheckCircle, "Saved to Library", tint = WavemothColors.Red, modifier = Modifier.padding(12.dp))
+                            state.saving -> CircularProgressIndicator(Modifier.padding(13.dp).size(22.dp), color = WavemothColors.Accent, strokeWidth = 2.dp)
+                            state.savedId != null -> Icon(Icons.Filled.CheckCircle, "Saved to Library", tint = WavemothColors.Accent, modifier = Modifier.padding(12.dp))
                             else -> IconButton(onClick = {
                                 vm.save { ok -> Toast.makeText(context, if (ok) "Saved to Library" else "Couldn't save this playlist", Toast.LENGTH_SHORT).show() }
                             }, enabled = state.songs.isNotEmpty()) {
@@ -292,7 +295,7 @@ fun RemotePlaylistScreen(url: String, title: String, onBack: () -> Unit) {
 @Composable
 private fun Spinner() {
     Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = WavemothColors.Red, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
+        CircularProgressIndicator(color = WavemothColors.Accent, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
     }
 }
 
@@ -300,6 +303,6 @@ private fun Spinner() {
 private fun Retry(message: String, onRetry: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(message, color = WavemothColors.TextSecondary)
-        TextButton(onClick = onRetry) { Text("Try again", color = WavemothColors.Red) }
+        TextButton(onClick = onRetry) { Text("Try again", color = WavemothColors.Accent) }
     }
 }

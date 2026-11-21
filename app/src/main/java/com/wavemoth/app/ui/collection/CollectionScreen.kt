@@ -2,8 +2,10 @@
 
 package com.wavemoth.app.ui.collection
 
+import com.wavemoth.app.ui.components.IconBadge
+import com.wavemoth.app.ui.components.card
+import com.wavemoth.app.ui.components.pressClick
 import android.widget.Toast
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -66,7 +68,6 @@ import com.wavemoth.app.ui.components.CSV_TYPES
 import com.wavemoth.app.ui.components.ConfirmDialog
 import com.wavemoth.app.ui.components.DownloadAllButton
 import com.wavemoth.app.ui.components.DownloadsCover
-import com.wavemoth.app.ui.components.IconCover
 import com.wavemoth.app.ui.components.LikedSongsCover
 import com.wavemoth.app.ui.components.LocalSongActions
 import com.wavemoth.app.ui.components.NameDialog
@@ -177,7 +178,7 @@ fun DownloadsScreen(onBack: () -> Unit) {
                     LinearProgressIndicator(
                         progress = { if (total == 0) 0f else done.toFloat() / total },
                         modifier = Modifier.fillMaxWidth(),
-                        color = WavemothColors.Red,
+                        color = WavemothColors.Accent,
                         trackColor = WavemothColors.Hairline,
                         drawStopIndicator = {},
                     )
@@ -343,8 +344,8 @@ private fun SortButton(current: SongSort, onSelect: (SongSort) -> Unit) {
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = WavemothColors.Elevated) {
             SongSort.entries.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(option.label, color = if (option == current) WavemothColors.Red else WavemothColors.TextPrimary) },
-                    trailingIcon = { if (option == current) Icon(Icons.Filled.Check, null, tint = WavemothColors.Red) },
+                    text = { Text(option.label, color = if (option == current) WavemothColors.Accent else WavemothColors.TextPrimary) },
+                    trailingIcon = { if (option == current) Icon(Icons.Filled.Check, null, tint = WavemothColors.Accent) },
                     onClick = { open = false; onSelect(option) },
                 )
             }
@@ -355,12 +356,13 @@ private fun SortButton(current: SongSort, onSelect: (SongSort) -> Unit) {
 @Composable
 private fun ActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, subtitle: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp)
+            .pressClick(onClick = onClick).card().padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconCover(icon, Modifier.size(46.dp))
-        Spacer(Modifier.width(14.dp))
-        Column {
+        IconBadge(icon)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = WavemothColors.TextPrimary)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = WavemothColors.TextSecondary)
         }
@@ -398,7 +400,7 @@ internal fun CollectionHeader(
             Spacer(Modifier.height(24.dp))
         }
         if (label != null) {
-            Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = WavemothColors.Red)
+            Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = WavemothColors.Accent)
             Spacer(Modifier.height(6.dp))
         }
         Text(

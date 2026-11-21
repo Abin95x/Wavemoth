@@ -71,7 +71,7 @@ private const val BAR_FALL = 0.02f
 private const val PEAK_HOLD_FRAMES = 40f
 private const val PEAK_FALL = 0.003f
 private const val LAUNCH_GRAVITY = 0.0005f
-private const val LAUNCH_MAX_SPEED = 0.0316f
+private const val LAUNCH_MAX_SPEED = 0.016f  // throws a peak at most ~a quarter of the height
 
 private val TimeBackground = Color(0xD90F1320)
 private val Faint = Color(0xFFB8BED0)
@@ -135,8 +135,13 @@ internal fun movesAlongRing(position: Offset, move: Offset): Boolean {
  * The columns of a spectrum style. Bars jump up and fall steadily. Each peak either rests on top
  * for a moment before dropping, or with [launch] is thrown upward by a fast rise and falls back.
  */
-internal class SpectrumBars(val count: Int, val launch: Boolean, from: VisualizerState) {
-    val levels = FloatArray(count) { from.level(from.levels, band(it)) }
+internal class SpectrumBars(
+    val count: Int,
+    val launch: Boolean,
+    from: VisualizerState,
+    private val shape: (Float) -> Float = { it },
+) {
+    val levels = FloatArray(count) { shape(from.level(from.levels, band(it))) }
     val peaks = levels.copyOf()
     private val speeds = FloatArray(count)
     private val held = FloatArray(count)
@@ -150,7 +155,7 @@ internal class SpectrumBars(val count: Int, val launch: Boolean, from: Visualize
         if (frames <= 0f) return
         for (i in 0 until count) {
             val before = levels[i]
-            val level = max(s.level(s.target, band(i)), before - BAR_FALL * frames)
+            val level = max(shape(s.level(s.target, band(i))), before - BAR_FALL * frames)
             levels[i] = level
             if (launch) stepLaunch(i, level, level - before, frames) else stepHold(i, level, frames)
         }
@@ -214,9 +219,11 @@ internal class VisualizerState {
         get() = levels.any { it > 0.002f } || peaks.any { it > 0.002f } ||
             bars?.moving == true || wave.any { abs(it) > 0.002f }
 
-    fun barsFor(count: Int, launch: Boolean): SpectrumBars =
-        bars?.takeIf { it.count == count && it.launch == launch }
-            ?: SpectrumBars(count, launch, this).also { bars = it }
+    private var barsLook: SpectrumLook? = null
+
+    fun barsFor(look: SpectrumLook): SpectrumBars =
+        bars?.takeIf { barsLook === look }
+            ?: SpectrumBars(look.bars, look.launch, this, look::shape).also { bars = it; barsLook = look }
 
     fun step(dt: Float, playing: Boolean) {
         if (!(playing && AudioSpectrum.read(target, waveTarget))) {
@@ -447,8 +454,8 @@ private fun DrawScope.drawProgressBar(fraction: Float?, held: Boolean) {
     if (fraction == null) return
 
     val knob = Offset(margin + (size.width - 2 * margin) * fraction, y)
-    drawLine(WavemothColors.Red, start, knob, (if (held) 4f else 3f) * px, StrokeCap.Round)
-    if (held) drawCircle(WavemothColors.Red.copy(alpha = 0.22f), 15f * px, knob)
+    drawLine(WavemothColors.Accent, start, knob, (if (held) 4f else 3f) * px, StrokeCap.Round)
+    if (held) drawCircle(WavemothColors.Accent.copy(alpha = 0.22f), 15f * px, knob)
     drawCircle(Color.White, (if (held) 7f else 5f) * px, knob)
 }
 
@@ -463,8 +470,8 @@ private fun DrawScope.drawProgressRing(fraction: Float?, held: Boolean) {
     if (fraction == null) return
 
     val sweep = 360f * fraction
-    drawArc(WavemothColors.Red, -90f, sweep, false, topLeft, box, style = Stroke((if (held) 3f else 2f) * px, cap = StrokeCap.Round))
+    drawArc(WavemothColors.Accent, -90f, sweep, false, topLeft, box, style = Stroke((if (held) 3f else 2f) * px, cap = StrokeCap.Round))
     val knob = polar(center, radius, angle(fraction))
-    if (held) drawCircle(WavemothColors.Red.copy(alpha = 0.22f), 15f * px, knob)
+    if (held) drawCircle(WavemothColors.Accent.copy(alpha = 0.22f), 15f * px, knob)
     drawCircle(Color.White, (if (held) 7f else 4f) * px, knob)
 }

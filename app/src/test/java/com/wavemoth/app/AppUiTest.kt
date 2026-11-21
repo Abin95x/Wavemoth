@@ -439,7 +439,7 @@ class AppUiTest {
     }
 
     @Test
-    fun homeVisualizerControlsAlbumViewAndStyles() {
+    fun homeVisualizerControlsSongButtonAndStyles() {
         val songs = listOf(song(1, "Alpha Track"), song(2, "Beta Track"))
         player.progress.value = PlaybackProgress(positionMs = 0, durationMs = 100_000)
         launch(PlayerUiState(current = songs[0], queue = songs, queueIndex = 0, source = "Test Mix"))
@@ -456,15 +456,11 @@ class AppUiTest {
         assertEquals(2, player.calls.count { it == "togglePlay" })
         assertFalse(exists("NOW PLAYING"))
 
-        // Album is a simple player on Home, so the mini player steps aside.
-        click("Album")
+        // Song opens the full player, the same one the mini player opens.
+        click("Song")
         assertTrue(exists("NOW PLAYING") && exists("Test Mix"))
-        clickDesc("Shuffle")
-        assertTrue("toggleShuffle" in player.calls)
-        for (hidden in listOf("Close player", "Lyrics", "Download", "Queue")) {
-            assertTrue(hidden, rule.onAllNodesWithContentDescription(hidden).fetchSemanticsNodes().isEmpty())
-        }
-        click("Visualizer")
+        assertTrue(rule.onAllNodesWithContentDescription("Lyrics").fetchSemanticsNodes().isNotEmpty())
+        clickDesc("Close player")
         assertFalse(exists("NOW PLAYING"))
 
         // The style is picked in Settings and remembered.

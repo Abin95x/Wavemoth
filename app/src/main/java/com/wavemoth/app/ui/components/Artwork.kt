@@ -1,5 +1,6 @@
 package com.wavemoth.app.ui.components
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -54,14 +55,18 @@ fun RecentCover(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape
 fun DownloadsCover(modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(6.dp)) =
     IconCover(Icons.Filled.Download, modifier, shape)
 
-/** Black tile with a hairline edge and a red icon: covers for the built-in collections. */
+/**
+ * Cover for the built-in collections, in the card look: dark gradient, hairline edge, white icon.
+ */
 @Composable
 fun IconCover(icon: ImageVector, modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(6.dp)) {
     Box(
-        modifier.clip(shape).background(WavemothColors.Surface).border(1.dp, WavemothColors.Hairline, shape),
+        modifier.clip(shape)
+            .background(Brush.linearGradient(listOf(WavemothColors.Card, WavemothColors.Surface)))
+            .border(1.dp, WavemothColors.Hairline, shape),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, tint = WavemothColors.Red, modifier = Modifier.fillMaxSize(0.38f))
+        Icon(icon, null, tint = WavemothColors.Accent, modifier = Modifier.fillMaxSize(0.38f))
     }
 }
 

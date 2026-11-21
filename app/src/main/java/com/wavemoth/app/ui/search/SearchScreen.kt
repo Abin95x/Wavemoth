@@ -1,5 +1,24 @@
 package com.wavemoth.app.ui.search
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.ElectricBolt
+import androidx.compose.material.icons.filled.Spa
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Celebration
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Equalizer
+import androidx.compose.material.icons.filled.Nightlife
+import androidx.compose.material.icons.filled.Piano
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Waves
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.foundation.background
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -19,6 +38,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import com.wavemoth.app.ui.components.Motion
+import com.wavemoth.app.ui.components.IconCard
 import com.wavemoth.app.ui.components.SectionLabel
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,27 +115,27 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.schabi.newpipe.extractor.Page
 
-data class Category(val title: String, val query: String)
+data class Category(val title: String, val query: String, val icon: ImageVector = Icons.Filled.MusicNote)
 
 val browseCategories = listOf(
-    Category("Pop", "pop hits"),
-    Category("Hip-Hop", "hip hop hits"),
-    Category("Rock", "rock classics"),
-    Category("Chill", "chill songs"),
-    Category("Workout", "workout songs"),
-    Category("Focus", "focus music instrumental"),
-    Category("Party", "party songs"),
-    Category("Love", "romantic songs"),
-    Category("Indie", "indie songs"),
-    Category("Electronic", "electronic dance music"),
-    Category("Jazz", "jazz classics"),
-    Category("Classical", "classical music"),
-    Category("K-Pop", "kpop hits"),
-    Category("Latin", "latin hits"),
-    Category("Bollywood", "bollywood hits"),
-    Category("Malayalam", "malayalam hit songs"),
-    Category("Tamil", "tamil hit songs"),
-    Category("Sleep", "sleep music"),
+    Category("Pop", "pop hits", Icons.Filled.Mic),
+    Category("Hip-Hop", "hip hop hits", Icons.Filled.Headphones),
+    Category("Rock", "rock classics", Icons.Filled.ElectricBolt),
+    Category("Chill", "chill songs", Icons.Filled.Spa),
+    Category("Workout", "workout songs", Icons.Filled.FitnessCenter),
+    Category("Focus", "focus music instrumental", Icons.Filled.Lightbulb),
+    Category("Party", "party songs", Icons.Filled.Celebration),
+    Category("Love", "romantic songs", Icons.Filled.Favorite),
+    Category("Indie", "indie songs", Icons.Filled.Album),
+    Category("Electronic", "electronic dance music", Icons.Filled.Equalizer),
+    Category("Jazz", "jazz classics", Icons.Filled.Nightlife),
+    Category("Classical", "classical music", Icons.Filled.Piano),
+    Category("K-Pop", "kpop hits", Icons.Filled.AutoAwesome),
+    Category("Latin", "latin hits", Icons.Filled.WbSunny),
+    Category("Bollywood", "bollywood hits", Icons.Filled.Movie),
+    Category("Malayalam", "malayalam hit songs", Icons.Filled.Waves),
+    Category("Tamil", "tamil hit songs", Icons.Filled.MusicNote),
+    Category("Sleep", "sleep music", Icons.Filled.Bedtime),
 )
 
 enum class SearchFilter(val label: String) { All("All"), Songs("Songs"), Artists("Artists"), Albums("Albums"), Playlists("Playlists") }
@@ -261,7 +281,7 @@ private fun FilterTabs(selected: SearchFilter, onSelect: (SearchFilter) -> Unit)
             .drawBehind {
                 val y = size.height - 1.dp.toPx()
                 drawLine(WavemothColors.Hairline, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
-                if (width > 0f) drawLine(WavemothColors.Red, Offset(left, y), Offset(left + width, y), 2.dp.toPx())
+                if (width > 0f) drawLine(WavemothColors.Accent, Offset(left, y), Offset(left + width, y), 2.dp.toPx())
             },
     ) {
         SearchFilter.entries.forEach { f ->
@@ -348,7 +368,7 @@ private fun AllSectionLabel(filter: SearchFilter, onSeeAll: (SearchFilter) -> Un
         Text(
             "See all",
             style = MaterialTheme.typography.labelMedium,
-            color = WavemothColors.Red,
+            color = WavemothColors.Accent,
             modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable { onSeeAll(filter) }.padding(horizontal = 8.dp, vertical = 4.dp),
         )
     }
@@ -400,14 +420,14 @@ private fun trimZero(v: Double): String = if (v >= 100 || v % 1.0 < 0.05) "%.0f"
 @Composable
 private fun SearchBar(query: String, onChange: (String) -> Unit, onSubmit: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    val border by animateColorAsState(if (focused) WavemothColors.Red else WavemothColors.Hairline, tween(Motion.MEDIUM), label = "searchBorder")
+    val border by animateColorAsState(if (focused) WavemothColors.Accent else WavemothColors.Hairline, tween(Motion.MEDIUM), label = "searchBorder")
     val shape = RoundedCornerShape(14.dp)
     Row(
         Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(50.dp)
             .clip(shape).background(WavemothColors.Surface).border(1.dp, border, shape),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Filled.Search, null, tint = if (focused) WavemothColors.Red else WavemothColors.TextSecondary, modifier = Modifier.padding(horizontal = 14.dp).size(22.dp))
+        Icon(Icons.Filled.Search, null, tint = if (focused) WavemothColors.Accent else WavemothColors.TextSecondary, modifier = Modifier.padding(horizontal = 14.dp).size(22.dp))
         Box(Modifier.weight(1f)) {
             if (query.isEmpty()) {
                 Text("Songs, artists, albums", color = WavemothColors.TextTertiary, style = MaterialTheme.typography.bodyLarge)
@@ -417,7 +437,7 @@ private fun SearchBar(query: String, onChange: (String) -> Unit, onSubmit: () ->
                 onValueChange = onChange,
                 singleLine = true,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = WavemothColors.TextPrimary),
-                cursorBrush = SolidColor(WavemothColors.Red),
+                cursorBrush = SolidColor(WavemothColors.Accent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onSubmit() }),
                 modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
@@ -433,10 +453,10 @@ private fun SearchBar(query: String, onChange: (String) -> Unit, onSubmit: () ->
 private fun BrowseGrid(onOpenCategory: (Category) -> Unit) {
     LazyColumn(contentPadding = PaddingValues(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { SectionLabel("Browse", Modifier.padding(bottom = 0.dp)) }
-        browseCategories.withIndex().chunked(2).forEach { pair ->
-            item(key = pair.first().value.title) {
+        browseCategories.chunked(2).forEach { pair ->
+            item(key = pair.first().title) {
                 Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    pair.forEach { (i, c) -> CategoryTile(i, c, Modifier.weight(1f)) { onOpenCategory(c) } }
+                    pair.forEach { c -> CategoryTile(c, Modifier.weight(1f)) { onOpenCategory(c) } }
                     if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
@@ -445,19 +465,8 @@ private fun BrowseGrid(onOpenCategory: (Category) -> Unit) {
 }
 
 @Composable
-private fun CategoryTile(index: Int, category: Category, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Row(
-        modifier.height(60.dp).pressClick(onClick = onClick)
-            .clip(shape).background(WavemothColors.Surface).border(1.dp, WavemothColors.Hairline, shape)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("%02d".format(index + 1), style = MaterialTheme.typography.labelMedium, color = WavemothColors.Red)
-        Spacer(Modifier.width(12.dp))
-        Text(category.title, style = MaterialTheme.typography.titleMedium, color = WavemothColors.TextPrimary, maxLines = 1)
-    }
-}
+private fun CategoryTile(category: Category, modifier: Modifier, onClick: () -> Unit) =
+    IconCard(category.icon, category.title, modifier, watermark = true, onClick = onClick)
 
 /** A song list with loading, error and load-more handling. */
 @Composable
@@ -500,7 +509,7 @@ fun SongResults(
 @Composable
 private fun CenteredSpinner(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(color = WavemothColors.Red, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
+        CircularProgressIndicator(color = WavemothColors.Accent, modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
     }
 }
 
@@ -508,7 +517,7 @@ private fun CenteredSpinner(modifier: Modifier = Modifier) {
 private fun ErrorMessage(message: String, onRetry: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(message, color = WavemothColors.TextSecondary)
-        TextButton(onClick = onRetry) { Text("Try again", color = WavemothColors.Red) }
+        TextButton(onClick = onRetry) { Text("Try again", color = WavemothColors.Accent) }
     }
 }
 

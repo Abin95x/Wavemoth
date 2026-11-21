@@ -97,9 +97,9 @@ fun SeekBar(progress: PlaybackProgress, onSeek: (Long) -> Unit, modifier: Modifi
                     val line = 3.dp.toPx()
                     val end = size.width * fraction
                     drawLine(Color.White.copy(alpha = 0.16f), Offset(0f, y), Offset(size.width, y), line, StrokeCap.Round)
-                    drawLine(WavemothColors.Red, Offset(0f, y), Offset(end, y), line, StrokeCap.Round)
+                    drawLine(WavemothColors.Accent, Offset(0f, y), Offset(end, y), line, StrokeCap.Round)
                     val r = (5f + 3f * knob).dp.toPx()
-                    if (knob > 0f) drawCircle(WavemothColors.Red.copy(alpha = 0.18f * knob), r * 2.4f, Offset(end, y))
+                    if (knob > 0f) drawCircle(WavemothColors.Accent.copy(alpha = 0.18f * knob), r * 2.4f, Offset(end, y))
                     drawCircle(Color.White, r, Offset(end, y))
                 },
         )

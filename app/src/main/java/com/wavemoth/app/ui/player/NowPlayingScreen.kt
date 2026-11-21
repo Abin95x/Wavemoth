@@ -154,7 +154,7 @@ fun NowPlayingScreen(
 @Composable
 fun NowPlayingHeading(source: String, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("NOW PLAYING", style = MaterialTheme.typography.labelSmall, color = WavemothColors.Red)
+        Text("NOW PLAYING", style = MaterialTheme.typography.labelSmall, color = WavemothColors.Accent)
         Text(
             source.ifBlank { "Wavemoth" },
             style = MaterialTheme.typography.titleSmall,
@@ -172,10 +172,10 @@ fun Modifier.playerGlow(playing: Boolean): Modifier {
     val pulse by breathe.animateFloat(0f, 1f, InfiniteRepeatableSpec(tween(3_200, easing = Motion.Emphasized), RepeatMode.Reverse), label = "pulse")
     val glow by animateFloatAsState(if (playing) 1f else 0.35f, tween(Motion.SLOW * 2), label = "glowLevel")
     return background(WavemothColors.Background).drawBehind {
-        val strength = glow * (0.16f + 0.08f * pulse)
+        val strength = glow * (0.07f + 0.04f * pulse)
         drawRect(
             Brush.radialGradient(
-                listOf(WavemothColors.RedDeep.copy(alpha = strength), Color.Transparent),
+                listOf(WavemothColors.AccentFill.copy(alpha = strength), Color.Transparent),
                 center = Offset(size.width / 2, size.height * 0.33f),
                 radius = size.width * 0.95f,
             ),
@@ -184,9 +184,8 @@ fun Modifier.playerGlow(playing: Boolean): Modifier {
 }
 
 /**
- * The player itself: cover, song, seek bar and controls, plus lyrics, download and queue when
- * [showExtras] is on. Shown full screen by [NowPlayingScreen] and, kept simpler, inside Home's
- * Album view, each with its own [header].
+ * The player itself: cover, song, seek bar and controls, plus lyrics, download and queue.
+ * Shown full screen by [NowPlayingScreen] under its [header].
  */
 @Composable
 fun PlayerContent(
@@ -197,7 +196,6 @@ fun PlayerContent(
     onToggleLike: () -> Unit,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
-    showExtras: Boolean = true,
     header: @Composable () -> Unit,
 ) {
     val song = state.current ?: return
@@ -248,7 +246,7 @@ fun PlayerContent(
                     Icon(
                         if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                         if (liked) "Remove from Liked Songs" else "Save to Liked Songs",
-                        tint = if (liked) WavemothColors.Red else WavemothColors.TextPrimary,
+                        tint = if (liked) WavemothColors.Accent else WavemothColors.TextPrimary,
                         modifier = Modifier.size(26.dp).graphicsLayer { scaleX = likeScale; scaleY = likeScale },
                     )
                 }
@@ -269,12 +267,12 @@ fun PlayerContent(
                     interactionSource = playPress,
                     modifier = Modifier.size(68.dp).pressScale(playPress),
                     shape = CircleShape,
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = WavemothColors.RedDeep, contentColor = Color.White),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = WavemothColors.AccentFill, contentColor = WavemothColors.OnAccent),
                 ) {
                     if (state.isBuffering && !state.isPlaying) {
-                        CircularProgressIndicator(Modifier.size(26.dp), color = Color.White, strokeWidth = 2.5.dp)
+                        CircularProgressIndicator(Modifier.size(26.dp), color = WavemothColors.OnAccent, strokeWidth = 2.5.dp)
                     } else {
-                        PlayPauseIcon(state.isPlaying, Color.White, Modifier.size(34.dp))
+                        PlayPauseIcon(state.isPlaying, WavemothColors.OnAccent, Modifier.size(34.dp))
                     }
                 }
                 PressIcon(Icons.Filled.SkipNext, "Next", player::next)
@@ -286,18 +284,14 @@ fun PlayerContent(
                 )
             }
 
-            if (showExtras) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { showLyrics = true }) {
-                        Icon(Icons.Filled.Lyrics, "Lyrics", tint = WavemothColors.TextSecondary)
-                    }
-                    DownloadIcon(rememberDownloadStatus(song.id), onDownload)
-                    IconButton(onClick = { showQueue = true }) {
-                        Icon(Icons.AutoMirrored.Filled.QueueMusic, "Queue", tint = WavemothColors.TextSecondary)
-                    }
+            Row(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { showLyrics = true }) {
+                    Icon(Icons.Filled.Lyrics, "Lyrics", tint = WavemothColors.TextSecondary)
                 }
-            } else {
-                Spacer(Modifier.height(24.dp))
+                DownloadIcon(rememberDownloadStatus(song.id), onDownload)
+                IconButton(onClick = { showQueue = true }) {
+                    Icon(Icons.AutoMirrored.Filled.QueueMusic, "Queue", tint = WavemothColors.TextSecondary)
+                }
             }
         }
 
@@ -329,9 +323,9 @@ fun PlayerContent(
 @Composable
 private fun DownloadIcon(status: DownloadStatus?, onDownload: () -> Unit) {
     when (status) {
-        DownloadStatus.Done -> IconButton(onClick = {}) { Icon(Icons.Filled.DownloadDone, "Downloaded", tint = WavemothColors.Red) }
+        DownloadStatus.Done -> IconButton(onClick = {}) { Icon(Icons.Filled.DownloadDone, "Downloaded", tint = WavemothColors.Accent) }
         DownloadStatus.Queued, DownloadStatus.Downloading -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(Modifier.size(20.dp), color = WavemothColors.Red, trackColor = WavemothColors.Hairline, strokeWidth = 2.dp)
+            CircularProgressIndicator(Modifier.size(20.dp), color = WavemothColors.Accent, trackColor = WavemothColors.Hairline, strokeWidth = 2.dp)
         }
         else -> IconButton(onClick = onDownload) { Icon(Icons.Outlined.FileDownload, "Download", tint = WavemothColors.TextSecondary) }
     }
@@ -347,14 +341,14 @@ private fun PressIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
 
 @Composable
 private fun ToggleIcon(icon: ImageVector, label: String, active: Boolean, onClick: () -> Unit) {
-    val tint by animateColorAsState(if (active) WavemothColors.Red else WavemothColors.TextSecondary, tween(Motion.MEDIUM), label = "toggleTint")
+    val tint by animateColorAsState(if (active) WavemothColors.Accent else WavemothColors.TextSecondary, tween(Motion.MEDIUM), label = "toggleTint")
     val dot by animateFloatAsState(if (active) 1f else 0f, Motion.softSpring, label = "toggleDot")
     IconButton(onClick = onClick) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, label, tint = tint, modifier = Modifier.size(24.dp))
             Spacer(Modifier.height(3.dp))
             // Small dot under the icon while the mode is on.
-            Box(Modifier.size(4.dp).graphicsLayer { scaleX = dot; scaleY = dot; alpha = dot }.background(WavemothColors.Red, CircleShape))
+            Box(Modifier.size(4.dp).graphicsLayer { scaleX = dot; scaleY = dot; alpha = dot }.background(WavemothColors.Accent, CircleShape))
         }
     }
 }

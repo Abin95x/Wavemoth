@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.wavemoth.app.data.VisualizerStyle
 import com.wavemoth.app.playback.AudioSpectrum
-import com.wavemoth.app.ui.theme.WavemothColors
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -33,6 +32,7 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.tanh
 
 private const val TAU = 2 * PI.toFloat()
 private const val TOP_BAND = AudioSpectrum.BANDS - 1f
@@ -47,6 +47,7 @@ private val Faint = Color(0xFFB8BED0)
 private val Lilac = Color(0xFFC9A6F7)
 private val Sky = Color(0xFF58B7FF)
 private val Magenta = Color(0xFFE23BE8)
+private val Hot = Color(0xFFFF3344)
 
 // LED dots closer together than this many pixels just blur, so small previews stay solid.
 private const val MIN_DOT_PITCH = 2.5f
@@ -72,7 +73,11 @@ internal class SpectrumLook private constructor(
     val vignette: Float = 0f,
     val hueStart: Float = 0f,
     val hueSpeed: Float = 0f,
+    val curve: Float = 1f,     // above 1 keeps loud music from pinning every bar near the top
+    val ceiling: Float = 1f,   // the most of the height a bar reaches before its peak
 ) {
+    fun shape(level: Float): Float = if (curve == 1f && ceiling == 1f) level else level.pow(curve) * ceiling
+
     companion object {
         private val Meter = Ramp(Color(0xFF2ECC1E), Color(0xFFF2D21C), Color(0xFFE8341C))
 
@@ -84,6 +89,8 @@ internal class SpectrumLook private constructor(
             peak = Color(0xFFF6E2DD),
             led = 0.47f,
             vignette = 0.45f,
+            curve = 1.7f,
+            ceiling = 0.88f,
         )
         val LedMeter = SpectrumLook(
             bars = 77, rows = 32, barGap = 0.25f, rowGap = 0.3f,
@@ -91,6 +98,8 @@ internal class SpectrumLook private constructor(
             unlitAlpha = 0.08f,
             peak = Color(0xFFD8D8D8),
             launch = true,
+            curve = 1.8f,
+            ceiling = 0.85f,
         )
         val Prism = SpectrumLook(
             bars = 32, rows = 64, barGap = 0.25f, rowGap = 0f,
@@ -178,7 +187,7 @@ internal fun DrawScope.drawVisualizerArt(style: VisualizerStyle, s: VisualizerSt
 
 /** Columns of lit cells filling the area. Mirrored looks grow out of the middle, bass first. */
 private fun DrawScope.drawSpectrum(s: VisualizerState, look: SpectrumLook) {
-    val bars = s.barsFor(look.bars, look.launch)
+    val bars = s.barsFor(look)
     val areaWidth = if (look.mirrored) size.width / 2 else size.width
     val height = (if (look.mirrored) size.height / 2 else size.height).toInt()
     val slot = areaWidth / look.bars
@@ -244,25 +253,28 @@ private fun DrawScope.drawWaveform(s: VisualizerState) {
     val last = s.wave.size - 1
 
     fun x(i: Int) = size.width * i / last
-    fun drive(i: Int) = s.level(s.levels, abs(2f * i / last - 1) * TOP_BAND)
+    fun drive(i: Int) = s.level(s.levels, abs(2f * i / last - 1) * TOP_BAND).pow(1.8f)
+    // A gentle boost in the middle, softly limited so loud songs bend instead of flat-topping.
     fun lift(i: Int): Float {
         val fromMiddle = abs(2f * i / last - 1)
-        return s.wave[i] * (1 + drive(i)) * (1 + (1 - fromMiddle).pow(2)) * 1.5f
+        val raw = s.wave[i] * (1 + 0.4f * drive(i)) * (1 + 0.5f * (1 - fromMiddle).pow(2)) * 1.1f
+        return tanh(raw)
     }
+    // Calm parts stay blue; only the hardest-moving parts warm up to red.
     fun colour(i: Int): Color {
         val moved = abs(lift(i))
-        val energy = 1.4f * drive(i)
-        val hue = 1f - min((moved + energy) * 1.2f, 1f)
+        val energy = drive(i)
+        val heat = min(0.55f * moved + 0.45f * energy, 1f)
         return Color.hsl(
-            hue * 360f,
-            min(0.85f + 0.15f * energy, 1f),
-            min(0.52f + 0.4f * max(moved, energy), 0.8f),
+            210f * (1f - heat),
+            0.75f + 0.2f * heat,
+            0.55f + 0.2f * heat,
         )
     }
     fun drawTrace(centre: Float, scale: Float, width: Float, alpha: Float) {
-        var from = Offset(0f, centre - (lift(0) * reach * scale).coerceIn(-reach, reach))
+        var from = Offset(0f, centre - lift(0) * reach * scale)
         for (i in 1..last) {
-            val to = Offset(x(i), centre - (lift(i) * reach * scale).coerceIn(-reach, reach))
+            val to = Offset(x(i), centre - lift(i) * reach * scale)
             drawLine(colour(i).copy(alpha = alpha), from, to, width, StrokeCap.Round)
             from = to
         }
@@ -292,6 +304,7 @@ private fun DrawScope.drawClassic(s: VisualizerState) {
     // Outer dial: faint dots with clock-position ticks.
     val rDial = size * 0.47f
     for (i in 0 until 72) {
+        if (i % 6 == 0) continue  // a tick line is drawn here; no dot under it
         drawCircle(Faint.copy(alpha = 0.18f), radius = 0.9f * px, center = polar(c, rDial, angle(i, 72)))
     }
     for (i in 0 until 12) {
@@ -316,14 +329,15 @@ private fun DrawScope.drawClassic(s: VisualizerState) {
         val peak = s.level(s.peaks, band)
 
         val drift = (sin(2 * a + s.time * 0.35f) + 1) / 2
-        val colour = if (level > 0.84f) WavemothColors.Red else lerp(Violet, Cyan, smooth(drift))
+        val colour = if (level > 0.84f) Hot else lerp(Violet, Cyan, smooth(drift))
         val inner = rBase + 3f * px
         drawLine(
             colour.copy(alpha = 0.55f + 0.45f * level),
             polar(c, inner, a), polar(c, inner + minBar + level * maxBar, a),
             strokeWidth = 2.4f * px, cap = StrokeCap.Round,
         )
-        if (peak > 0.04f) {
+        // The dot only shows once the bar has fallen away from it, never on top of the line.
+        if (peak > 0.04f && (peak - level) * maxBar > 4f * px) {
             drawCircle(colour.copy(alpha = 0.8f), radius = 1.1f * px, center = polar(c, inner + minBar + peak * maxBar + 5f * px, a))
         }
     }

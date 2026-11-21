@@ -13,12 +13,14 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/** Black and red. One accent colour, used sparingly. */
+/** Black and white. White is the one accent, used sparingly. */
 object WavemothColors {
-    /** Accent for text, icons and thin lines on black (5.8:1 contrast). */
-    val Red = Color(0xFFFF3344)
-    /** Accent for filled shapes that carry white text or icons. */
-    val RedDeep = Color(0xFFC4121F)
+    /** Accent for text, icons and thin lines on black. */
+    val Accent = Color(0xFFFFFFFF)
+    /** Accent for filled shapes; what sits on them uses [OnAccent]. */
+    val AccentFill = Color(0xFFFFFFFF)
+    /** Text and icons on [AccentFill]. */
+    val OnAccent = Color(0xFF000000)
     val Background = Color(0xFF000000)
     val Surface = Color(0xFF0B0B0B)
     val Elevated = Color(0xFF151515)
@@ -31,13 +33,13 @@ object WavemothColors {
 }
 
 private val scheme = darkColorScheme(
-    primary = WavemothColors.Red,
-    onPrimary = Color.White,
-    primaryContainer = WavemothColors.RedDeep,
-    onPrimaryContainer = Color.White,
-    secondary = WavemothColors.Red,
-    onSecondary = Color.White,
-    tertiary = WavemothColors.Red,
+    primary = WavemothColors.Accent,
+    onPrimary = WavemothColors.OnAccent,
+    primaryContainer = WavemothColors.AccentFill,
+    onPrimaryContainer = WavemothColors.OnAccent,
+    secondary = WavemothColors.Accent,
+    onSecondary = WavemothColors.OnAccent,
+    tertiary = WavemothColors.Accent,
     background = WavemothColors.Background,
     onBackground = WavemothColors.TextPrimary,
     surface = WavemothColors.Surface,
@@ -51,7 +53,7 @@ private val scheme = darkColorScheme(
     surfaceContainerHighest = WavemothColors.Card,
     outline = WavemothColors.Hairline,
     outlineVariant = WavemothColors.Hairline,
-    error = WavemothColors.Red,
+    error = WavemothColors.Accent,
 )
 
 private val typography = Typography(
@@ -67,7 +69,7 @@ private val typography = Typography(
     labelSmall = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 1.6.sp),
 )
 
-private val selection = TextSelectionColors(handleColor = WavemothColors.Red, backgroundColor = WavemothColors.Red.copy(alpha = 0.35f))
+private val selection = TextSelectionColors(handleColor = WavemothColors.Accent, backgroundColor = WavemothColors.Accent.copy(alpha = 0.35f))
 
 @Composable
 fun WavemothTheme(content: @Composable () -> Unit) {

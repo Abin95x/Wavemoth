@@ -12,8 +12,8 @@ android {
         applicationId = "com.wavemoth.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "2.0"
     }
 
     buildTypes {
@@ -59,6 +59,8 @@ dependencies {
 
     // YouTube / YouTube Music data (search, stream URLs). GPL-3.0.
     implementation("com.github.teamnewpipe:NewPipeExtractor:v0.26.5")
+    // The JSON parser NewPipe uses (same version), to read YouTube Music's explicit badges.
+    implementation("com.github.TeamNewPipe:nanojson:e9d656ddb49a412a5a0a5d5ef20ca7ef09549996")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")

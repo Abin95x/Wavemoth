@@ -2,15 +2,13 @@
 
 package com.wavemoth.app.ui.home
 
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import com.wavemoth.app.ui.components.Motion
@@ -34,7 +32,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
@@ -58,82 +55,21 @@ import com.wavemoth.app.WavemothApp
 import com.wavemoth.app.data.VisualizerProgress
 import com.wavemoth.app.playback.PlayerControls
 import com.wavemoth.app.playback.PlayerUiState
+import com.wavemoth.app.ui.components.CompactIconCard
 import com.wavemoth.app.ui.components.PillButton
 import com.wavemoth.app.ui.components.pressClick
-import com.wavemoth.app.ui.player.NowPlayingHeading
-import com.wavemoth.app.ui.player.PlayerContent
-import com.wavemoth.app.ui.player.playerGlow
 import com.wavemoth.app.ui.theme.WavemothColors
 
-/** Home: shortcuts and a visualizer for what's playing, or the player in the Album view. */
+/** Home: shortcuts and a visualizer for what's playing. */
 @Composable
 fun HomeScreen(
     state: PlayerUiState,
     player: PlayerControls,
-    liked: Boolean,
-    onToggleLike: () -> Unit,
-    onDownload: () -> Unit,
-    onMore: () -> Unit,
     onOpenPlayer: () -> Unit,
     onOpenLiked: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenSettings: () -> Unit,
-) {
-    val settings = WavemothApp.instance.settings
-    val album by settings.homeShowsAlbum.collectAsState()
-    Crossfade(album && state.current != null, animationSpec = tween(Motion.MEDIUM), label = "homeView") { showPlayer ->
-        if (showPlayer) {
-            AlbumView(state, player, liked, onToggleLike, onDownload, onMore, onOpenSettings) { settings.setHomeShowsAlbum(it) }
-        } else {
-            VisualizerView(state, player, album, onOpenPlayer, onOpenLiked, onOpenDownloads, onOpenSearch, onOpenSettings) { settings.setHomeShowsAlbum(it) }
-        }
-    }
-}
-
-/** The Now Playing player without its extras, with the view switch at the top. */
-@Composable
-private fun AlbumView(
-    state: PlayerUiState,
-    player: PlayerControls,
-    liked: Boolean,
-    onToggleLike: () -> Unit,
-    onDownload: () -> Unit,
-    onMore: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onChangeView: (Boolean) -> Unit,
-) {
-    val progress by player.progress.collectAsState()
-    PlayerContent(
-        state = state,
-        progress = progress,
-        player = player,
-        liked = liked,
-        onToggleLike = onToggleLike,
-        onDownload = onDownload,
-        modifier = Modifier.fillMaxSize().playerGlow(state.isPlaying).padding(horizontal = 24.dp),
-        showExtras = false,
-    ) {
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onOpenSettings) { Icon(Icons.Outlined.Settings, "Settings", tint = WavemothColors.TextSecondary) }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { ViewSwitch(album = true, onChangeView) }
-            IconButton(onClick = onMore) { Icon(Icons.Filled.MoreVert, "More options", tint = WavemothColors.TextPrimary) }
-        }
-        NowPlayingHeading(state.source, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp))
-    }
-}
-
-@Composable
-private fun VisualizerView(
-    state: PlayerUiState,
-    player: PlayerControls,
-    album: Boolean,
-    onOpenPlayer: () -> Unit,
-    onOpenLiked: () -> Unit,
-    onOpenDownloads: () -> Unit,
-    onOpenSearch: () -> Unit,
-    onOpenSettings: () -> Unit,
-    onChangeView: (Boolean) -> Unit,
 ) {
     val app = WavemothApp.instance
     val liked by app.library.liked.collectAsState()
@@ -148,7 +84,7 @@ private fun VisualizerView(
                 Text(
                     buildAnnotatedString {
                         append("wavemoth")
-                        withStyle(SpanStyle(color = WavemothColors.Red)) { append(".") }
+                        withStyle(SpanStyle(color = WavemothColors.Accent)) { append(".") }
                     },
                     style = MaterialTheme.typography.headlineMedium,
                     color = WavemothColors.TextPrimary,
@@ -160,46 +96,45 @@ private fun VisualizerView(
 
         item {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Shortcut(Icons.Filled.Favorite, "Liked Songs", "${liked.size} songs", Modifier.weight(1f), onOpenLiked)
-                Shortcut(Icons.Filled.Download, "Downloads", "${downloaded.size} songs", Modifier.weight(1f), onOpenDownloads)
+                CompactIconCard(Icons.Filled.Favorite, "Liked Songs", "${liked.size} songs", Modifier.weight(1f), onOpenLiked)
+                CompactIconCard(Icons.Filled.Download, "Downloads", "${downloaded.size} songs", Modifier.weight(1f), onOpenDownloads)
             }
         }
 
         item {
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.Center) {
-                ViewSwitch(album, onChangeView)
+                ViewSwitch(onOpenSong = if (state.current != null) onOpenPlayer else onOpenSearch)
             }
             NowPlaying(state, player, onOpenPlayer, onOpenSearch)
         }
     }
 }
 
-/** Visualizer or Album: what Home shows. Remembered. */
+/** Visualizer is what Home shows; Song opens the full player (or Search, with nothing playing). */
 @Composable
-private fun ViewSwitch(album: Boolean, onChange: (Boolean) -> Unit) {
+private fun ViewSwitch(onOpenSong: () -> Unit) {
     val shape = RoundedCornerShape(50)
     Row(
         Modifier
             .clip(shape)
-            .background(WavemothColors.Surface)
+            .background(Brush.linearGradient(listOf(WavemothColors.Card, WavemothColors.Surface)))
             .border(1.dp, WavemothColors.Hairline, shape)
-            .padding(3.dp)
-            .selectableGroup(),
+            .padding(3.dp),
     ) {
-        ViewOption("Visualizer", Icons.Filled.GraphicEq, selected = !album) { onChange(false) }
-        ViewOption("Album", Icons.Filled.Album, selected = album) { onChange(true) }
+        ViewOption("Visualizer", Icons.Filled.GraphicEq, selected = true) {}
+        ViewOption("Song", Icons.Filled.Album, selected = false, onClick = onOpenSong)
     }
 }
 
 @Composable
 private fun ViewOption(label: String, icon: ImageVector, selected: Boolean, onClick: () -> Unit) {
-    val background by animateColorAsState(if (selected) WavemothColors.RedDeep else Color.Transparent, tween(Motion.MEDIUM), label = "viewBg")
-    val content by animateColorAsState(if (selected) Color.White else WavemothColors.TextSecondary, tween(Motion.MEDIUM), label = "viewFg")
+    val background by animateColorAsState(if (selected) WavemothColors.AccentFill else Color.Transparent, tween(Motion.MEDIUM), label = "viewBg")
+    val content by animateColorAsState(if (selected) WavemothColors.OnAccent else WavemothColors.TextSecondary, tween(Motion.MEDIUM), label = "viewFg")
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
             .background(background)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -257,27 +192,6 @@ private fun NowPlaying(
             Text("Nothing playing", style = MaterialTheme.typography.titleMedium, color = WavemothColors.TextPrimary)
             Spacer(Modifier.height(12.dp))
             PillButton("Search songs", Icons.Filled.Search, onOpenSearch, filled = true)
-        }
-    }
-}
-
-@Composable
-private fun Shortcut(icon: ImageVector, title: String, subtitle: String, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Row(
-        modifier
-            .pressClick(onClick = onClick)
-            .clip(shape)
-            .background(WavemothColors.Surface)
-            .border(1.dp, WavemothColors.Hairline, shape)
-            .padding(horizontal = 14.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = WavemothColors.Red, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(12.dp))
-        Column {
-            Text(title, style = MaterialTheme.typography.titleSmall, color = WavemothColors.TextPrimary, maxLines = 1)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = WavemothColors.TextSecondary, maxLines = 1)
         }
     }
 }

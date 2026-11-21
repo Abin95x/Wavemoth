@@ -1,5 +1,5 @@
 <resources>
     <color name="background">#FF000000</color>
-    <color name="icon_background">#FFDC143C</color>
+    <color name="icon_background">#FFFFFFFF</color>
     <color name="icon_accent">#FF000000</color>
 </resources>

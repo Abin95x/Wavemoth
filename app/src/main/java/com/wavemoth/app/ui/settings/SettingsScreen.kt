@@ -1,5 +1,16 @@
 package com.wavemoth.app.ui.settings
 
+import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.HighQuality
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DeleteSweep
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Lyrics
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.wavemoth.app.ui.components.CardGroup
+import com.wavemoth.app.ui.components.IconBadge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -20,7 +31,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.LocalCafe
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -88,57 +98,77 @@ fun SettingsScreen(onBack: () -> Unit) {
         }
         Text("Settings", style = MaterialTheme.typography.headlineMedium, color = WavemothColors.TextPrimary, modifier = Modifier.padding(start = 20.dp, bottom = 4.dp))
 
+        CoffeeButton { runCatching { uriHandler.openUri(BUY_ME_A_COFFEE_URL) } }
+
         SectionHeader("Playback")
-        SwitchRow(
-            title = "Stop music when app is closed",
-            subtitle = "Swiping Wavemoth away from Recents stops playback and removes the notification. Open the app again to carry on where you left off",
-            checked = stopOnSwipe,
-            onChange = app.settings::setStopOnSwipe,
-        )
-        InfoRow("Audio quality", "Highest available: Opus 160 kbps")
+        CardGroup(rows = listOf(
+            {
+                SwitchRow(
+                    icon = Icons.Filled.PowerSettingsNew,
+                    title = "Stop music when app is closed",
+                    subtitle = "Swiping Wavemoth away from Recents stops playback and removes the notification. Open the app again to carry on where you left off",
+                    checked = stopOnSwipe,
+                    onChange = app.settings::setStopOnSwipe,
+                )
+            },
+            { InfoRow(Icons.Filled.HighQuality, "Audio quality", "Highest available: Opus 160 kbps") },
+        ))
 
         SectionHeader("Visualizer")
-        Column(Modifier.selectableGroup()) {
-            VisualizerStyle.entries.forEach { style ->
-                VisualizerStyleRow(style, selected = style == visualizerStyle) { app.settings.setVisualizerStyle(style) }
-            }
-        }
+        CardGroup(
+            Modifier.selectableGroup(),
+            rows = VisualizerStyle.entries.map { style ->
+                { VisualizerStyleRow(style, selected = style == visualizerStyle) { app.settings.setVisualizerStyle(style) } }
+            },
+        )
 
         SectionHeader("Downloads")
-        InfoRow(
-            title = "Downloaded songs",
-            subtitle = if (downloadBytes < 0) "Calculating…" else "${downloaded.size} songs · ${formatSize(downloadBytes)}",
-        )
-        InfoRow(
-            title = "Remove all downloads",
-            subtitle = "Songs stay in your library and stream again",
-            onClick = if (downloaded.isEmpty()) null else ({ confirmRemove = true }),
-        )
+        CardGroup(rows = listOf(
+            {
+                InfoRow(
+                    Icons.Filled.Download,
+                    title = "Downloaded songs",
+                    subtitle = if (downloadBytes < 0) "Calculating…" else "${downloaded.size} songs · ${formatSize(downloadBytes)}",
+                )
+            },
+            {
+                InfoRow(
+                    Icons.Filled.DeleteSweep,
+                    title = "Remove all downloads",
+                    subtitle = "Songs stay in your library and stream again",
+                    onClick = if (downloaded.isEmpty()) null else ({ confirmRemove = true }),
+                )
+            },
+        ))
 
         SectionHeader("Storage")
-        InfoRow(
-            title = "Clear cache",
-            subtitle = when {
-                cacheBytes < 0 -> "Calculating…"
-                else -> "${formatSize(cacheBytes)} of saved songs and album art. Your library is kept."
-            },
-            onClick = {
-                scope.launch {
-                    withContext(Dispatchers.IO) {
-                        app.audioCache.keys.toList().forEach { runCatching { app.audioCache.removeResource(it) } }
-                        context.imageLoader.diskCache?.clear()
+        CardGroup(rows = listOf({
+            InfoRow(
+                Icons.Filled.CleaningServices,
+                title = "Clear cache",
+                subtitle = when {
+                    cacheBytes < 0 -> "Calculating…"
+                    else -> "${formatSize(cacheBytes)} of saved songs and album art. Your library is kept."
+                },
+                onClick = {
+                    scope.launch {
+                        withContext(Dispatchers.IO) {
+                            app.audioCache.keys.toList().forEach { runCatching { app.audioCache.removeResource(it) } }
+                            context.imageLoader.diskCache?.clear()
+                        }
+                        context.imageLoader.memoryCache?.clear()
+                        measureCache()
                     }
-                    context.imageLoader.memoryCache?.clear()
-                    measureCache()
-                }
-            },
-        )
+                },
+            )
+        }))
 
         SectionHeader("About")
-        InfoRow("Version", BuildConfig.VERSION_NAME)
-        InfoRow("Music", "Streams from YouTube Music")
-        InfoRow("Lyrics", "Provided by LRCLIB (lrclib.net)")
-        CoffeeButton { runCatching { uriHandler.openUri(BUY_ME_A_COFFEE_URL) } }
+        CardGroup(rows = listOf(
+            { InfoRow(Icons.Filled.Info, "Version", BuildConfig.VERSION_NAME) },
+            { InfoRow(Icons.Filled.MusicNote, "Music", "Streams from YouTube Music") },
+            { InfoRow(Icons.Filled.Lyrics, "Lyrics", "Provided by LRCLIB (lrclib.net)") },
+        ))
     }
 
     ConfirmDialog(
@@ -157,14 +187,16 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(icon: ImageVector, title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
             .clickable(role = Role.Switch) { onChange(!checked) }
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        IconBadge(icon)
+        Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, color = WavemothColors.TextPrimary)
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = WavemothColors.TextSecondary)
@@ -174,9 +206,9 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
             checked = checked,
             onCheckedChange = null,  // the whole row toggles
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.White,
-                checkedTrackColor = WavemothColors.RedDeep,
-                checkedBorderColor = WavemothColors.RedDeep,
+                checkedThumbColor = WavemothColors.OnAccent,
+                checkedTrackColor = WavemothColors.AccentFill,
+                checkedBorderColor = WavemothColors.AccentFill,
                 uncheckedThumbColor = WavemothColors.TextSecondary,
                 uncheckedTrackColor = WavemothColors.Background,
                 uncheckedBorderColor = WavemothColors.Hairline,
@@ -186,17 +218,21 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
 }
 
 @Composable
-private fun InfoRow(title: String, subtitle: String, onClick: (() -> Unit)? = null) {
-    Column(
+private fun InfoRow(icon: ImageVector, title: String, subtitle: String, onClick: (() -> Unit)? = null) {
+    Row(
         Modifier
             .fillMaxWidth()
             .let { if (onClick != null) it.clickable(onClick = onClick) else it }
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(title, style = MaterialTheme.typography.bodyLarge, color = WavemothColors.TextPrimary)
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = WavemothColors.TextSecondary)
+        IconBadge(icon)
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = WavemothColors.TextPrimary)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = WavemothColors.TextSecondary)
+        }
     }
-    HorizontalDivider(color = WavemothColors.Hairline, modifier = Modifier.padding(horizontal = 20.dp))
 }
 
 @Composable
@@ -205,11 +241,11 @@ private fun VisualizerStyleRow(style: VisualizerStyle, selected: Boolean, onClic
         Modifier
             .fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val shape = if (style.progress == VisualizerProgress.Straight) RoundedCornerShape(12.dp) else CircleShape
-        VisualizerPreview(style, Modifier.size(56.dp).clip(shape).background(Color.Black))
+        VisualizerPreview(style, Modifier.size(40.dp).clip(shape).background(Color.Black))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(style.label, style = MaterialTheme.typography.bodyLarge, color = WavemothColors.TextPrimary)
@@ -219,10 +255,9 @@ private fun VisualizerStyleRow(style: VisualizerStyle, selected: Boolean, onClic
         RadioButton(
             selected = selected,
             onClick = null,  // the whole row selects
-            colors = RadioButtonDefaults.colors(selectedColor = WavemothColors.Red, unselectedColor = WavemothColors.TextSecondary),
+            colors = RadioButtonDefaults.colors(selectedColor = WavemothColors.Accent, unselectedColor = WavemothColors.TextSecondary),
         )
     }
-    HorizontalDivider(color = WavemothColors.Hairline, modifier = Modifier.padding(horizontal = 20.dp))
 }
 
 /** Support link, in Buy Me a Coffee's yellow so it stands out from the rest of the page. */

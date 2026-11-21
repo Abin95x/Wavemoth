@@ -93,7 +93,7 @@ fun SongRow(
                 // Thin red mark on the left edge of the playing song.
                 if (active > 0f) {
                     val h = size.height * 0.5f * active
-                    drawRoundRect(WavemothColors.Red, Offset(0f, (size.height - h) / 2), Size(3.dp.toPx(), h), CornerRadius(2.dp.toPx()))
+                    drawRoundRect(WavemothColors.Accent, Offset(0f, (size.height - h) / 2), Size(3.dp.toPx(), h), CornerRadius(2.dp.toPx()))
                 }
             }
             .padding(start = 16.dp, end = 4.dp, top = 7.dp, bottom = 7.dp),
@@ -103,7 +103,7 @@ fun SongRow(
             Text(
                 "%02d".format(index + 1),
                 style = MaterialTheme.typography.labelMedium,
-                color = if (playing) WavemothColors.Red else WavemothColors.TextTertiary,
+                color = if (playing) WavemothColors.Accent else WavemothColors.TextTertiary,
                 modifier = Modifier.width(30.dp),
             )
         }
@@ -118,7 +118,7 @@ fun SongRow(
                 Text(
                     song.title,
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (playing) WavemothColors.Red else WavemothColors.TextPrimary,
+                    color = if (playing) WavemothColors.Accent else WavemothColors.TextPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -148,7 +148,7 @@ fun SongRow(
 @Composable
 fun DownloadBadge(id: String) {
     when (rememberDownloadStatus(id)) {
-        DownloadStatus.Done -> Icon(Icons.Filled.DownloadDone, "Downloaded", tint = WavemothColors.Red, modifier = Modifier.padding(end = 4.dp).size(13.dp))
+        DownloadStatus.Done -> Icon(Icons.Filled.DownloadDone, "Downloaded", tint = WavemothColors.Accent, modifier = Modifier.padding(end = 4.dp).size(13.dp))
         DownloadStatus.Queued, DownloadStatus.Downloading ->
             Icon(Icons.Filled.ArrowDownward, "Downloading", tint = WavemothColors.TextSecondary, modifier = Modifier.padding(end = 4.dp).size(13.dp))
         else -> Unit
@@ -157,7 +157,7 @@ fun DownloadBadge(id: String) {
 
 /** Three bars that bounce while music plays and rest when paused. Only redraws itself. */
 @Composable
-fun EqualizerBars(playing: Boolean, modifier: Modifier = Modifier, color: Color = WavemothColors.Red) {
+fun EqualizerBars(playing: Boolean, modifier: Modifier = Modifier, color: Color = WavemothColors.Accent) {
     val transition = rememberInfiniteTransition(label = "eq")
     val bars = listOf(520, 380, 640).map { ms ->
         transition.animateFloat(0.25f, 1f, InfiniteRepeatableSpec(tween(ms, easing = LinearEasing), RepeatMode.Reverse), label = "bar")
@@ -198,7 +198,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, action: (@Composab
         modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 28.dp, bottom = 12.dp).height(24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(width = 3.dp, height = 12.dp).drawBehind { drawRoundRect(WavemothColors.Red, cornerRadius = CornerRadius(2.dp.toPx())) })
+        Box(Modifier.size(width = 3.dp, height = 12.dp).drawBehind { drawRoundRect(WavemothColors.Accent, cornerRadius = CornerRadius(2.dp.toPx())) })
         Spacer(Modifier.width(10.dp))
         Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = WavemothColors.TextSecondary, modifier = Modifier.weight(1f))
         action?.invoke()

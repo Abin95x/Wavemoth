@@ -106,11 +106,11 @@ fun LyricsPanel(
 
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when (state) {
-                LyricsState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), color = WavemothColors.Red, strokeWidth = 2.dp)
+                LyricsState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center).size(28.dp), color = WavemothColors.Accent, strokeWidth = 2.dp)
                 LyricsState.NotFound -> Message("No lyrics found for this song")
                 LyricsState.Failed -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                     Message("Couldn't load lyrics. Check your connection.")
-                    TextButton(onClick = { attempt++ }) { Text("Try again", color = WavemothColors.Red) }
+                    TextButton(onClick = { attempt++ }) { Text("Try again", color = WavemothColors.Accent) }
                 }
                 is LyricsState.Found -> when {
                     state.lyrics.synced.isNotEmpty() -> SyncedLyrics(state.lyrics.synced, progress, onSeek)

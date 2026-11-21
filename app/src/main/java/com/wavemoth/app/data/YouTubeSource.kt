@@ -1,5 +1,9 @@
 package com.wavemoth.app.data
 
+import com.grack.nanojson.JsonArray
+import com.grack.nanojson.JsonObject
+import com.grack.nanojson.JsonParser
+import com.grack.nanojson.JsonWriter
 import okhttp3.OkHttpClient
 import org.schabi.newpipe.extractor.InfoItem
 import org.schabi.newpipe.extractor.channel.ChannelInfoItem
@@ -21,6 +25,8 @@ import org.schabi.newpipe.extractor.stream.DeliveryMethod
 import org.schabi.newpipe.extractor.stream.StreamInfo
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 import java.util.Locale
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -45,6 +51,9 @@ object YouTubeSource {
     private val service get() = ServiceList.YouTube
     private val songFilter = listOf(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS)
 
+    private const val MUSIC_SEARCH_URL = "https://music.youtube.com/youtubei/v1/search?prettyPrint=false"
+    private const val SONGS_PARAMS = "EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D"  // the Songs filter
+
     private const val STREAM_TTL_MS = 3 * 60 * 60 * 1000L  // YouTube URLs expire after ~6h
     private val streamCache = ConcurrentHashMap<String, Pair<StreamInfo, Long>>()
 
@@ -61,8 +70,68 @@ object YouTubeSource {
     }
 
     fun searchSongs(query: String): SearchPage {
+        // Asked alongside the search: which results are clean edits of an explicit song also listed.
+        val clean = CompletableFuture.supplyAsync { runCatching { cleanEditsIn(query) }.getOrDefault(emptySet()) }
         val info = SearchInfo.getInfo(service, service.searchQHFactory.fromQuery(query, songFilter, ""))
-        return SearchPage(info.relatedItems.toSongs(), info.nextPage)
+        val skip = runCatching { clean.get(8, TimeUnit.SECONDS) }.getOrDefault(emptySet())
+        return SearchPage(info.relatedItems.toSongs().filterNot { it.id in skip }, info.nextPage)
+    }
+
+    /**
+     * YouTube Music often lists a song twice, uncensored and as a clean edit with the words muted,
+     * and sometimes ranks the clean one first. NewPipe doesn't pass on the explicit badge, so read
+     * it from YouTube Music's own search results.
+     */
+    private fun cleanEditsIn(query: String): Set<String> {
+        val body = JsonWriter.string()
+            .`object`()
+            .`object`("context")
+            .`object`("client")
+            .value("clientName", "WEB_REMIX")
+            .value("clientVersion", YoutubeParsingHelper.getYoutubeMusicClientVersion())
+            .value("hl", "en")
+            .end()
+            .`object`("user").value("lockedSafetyMode", false).end()
+            .end()
+            .value("query", query)
+            .value("params", SONGS_PARAMS)
+            .end()
+            .done()
+        val headers = HashMap(YoutubeParsingHelper.getYoutubeMusicHeaders())
+        headers["Content-Type"] = listOf("application/json")
+        val response = NewPipe.getDownloader().post(MUSIC_SEARCH_URL, headers, body.toByteArray())
+        return cleanEdits(JsonParser.`object`().from(response.responseBody()))
+    }
+
+    /** IDs of the clean songs in a YouTube Music search response whose explicit version is also there. */
+    internal fun cleanEdits(response: JsonObject): Set<String> {
+        data class Row(val id: String, val key: String, val explicit: Boolean)
+        val rows = mutableListOf<Row>()
+        fun walk(node: Any?) {
+            when (node) {
+                is JsonObject -> {
+                    node.getObject("musicResponsiveListItemRenderer").takeIf { it.isNotEmpty() }?.let { r ->
+                        val id = r.getObject("playlistItemData").getString("videoId")
+                        val columns = r.getArray("flexColumns")
+                        fun column(i: Int): List<JsonObject> = (columns.getOrNull(i) as? JsonObject)
+                            ?.getObject("musicResponsiveListItemFlexColumnRenderer")?.getObject("text")?.getArray("runs")
+                            ?.filterIsInstance<JsonObject>().orEmpty()
+                        val title = column(0).joinToString("") { it.getString("text", "") }
+                        val artist = column(1).firstOrNull()?.getString("text", "").orEmpty()
+                        val explicit = r.getArray("badges").any {
+                            (it as? JsonObject)?.getObject("musicInlineBadgeRenderer")?.getObject("icon")
+                                ?.getString("iconType") == "MUSIC_EXPLICIT_BADGE"
+                        }
+                        if (id != null) rows += Row(id, title.trim().lowercase() + "\u0000" + artist.trim().lowercase(), explicit)
+                    }
+                    node.values.forEach(::walk)
+                }
+                is JsonArray -> node.forEach(::walk)
+            }
+        }
+        walk(response)
+        val explicitKeys = rows.filter { it.explicit }.mapTo(HashSet()) { it.key }
+        return rows.filter { !it.explicit && it.key in explicitKeys }.mapTo(HashSet()) { it.id }
     }
 
     fun searchMore(query: String, page: Page): SearchPage {

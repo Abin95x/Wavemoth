@@ -70,7 +70,7 @@ fun MiniPlayer(
                 val d = progress.durationMs
                 val f = if (d > 0) (position.value.toFloat() / d).coerceIn(0f, 1f) else 0f
                 val h = 2.dp.toPx()
-                drawLine(WavemothColors.Red, Offset(0f, size.height - h / 2), Offset(size.width * f, size.height - h / 2), h)
+                drawLine(WavemothColors.Accent, Offset(0f, size.height - h / 2), Offset(size.width * f, size.height - h / 2), h)
             },
     ) {
         Row(Modifier.padding(start = 8.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -97,13 +97,13 @@ fun MiniPlayer(
                 Icon(
                     if (liked) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
                     if (liked) "Remove from Liked Songs" else "Save to Liked Songs",
-                    tint = if (liked) WavemothColors.Red else WavemothColors.TextSecondary,
+                    tint = if (liked) WavemothColors.Accent else WavemothColors.TextSecondary,
                     modifier = Modifier.size(22.dp).graphicsLayer { scaleX = likeScale; scaleY = likeScale },
                 )
             }
             IconButton(onClick = onTogglePlay) {
                 if (state.isBuffering && !state.isPlaying) {
-                    CircularProgressIndicator(Modifier.size(20.dp), color = WavemothColors.Red, strokeWidth = 2.dp)
+                    CircularProgressIndicator(Modifier.size(20.dp), color = WavemothColors.Accent, strokeWidth = 2.dp)
                 } else {
                     PlayPauseIcon(state.isPlaying, WavemothColors.TextPrimary, Modifier.size(28.dp))
                 }
