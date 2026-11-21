@@ -41,7 +41,7 @@ playlists and history live on your phone, not on someone's server.
 
 <p align="center">
   <img src="docs/screenshots/wavemoth-home.png" width="19%" alt="Home with the music visualizer">
-  <img src="docs/screenshots/wavemoth-home-album.png" width="19%" alt="Home showing the album cover">
+  <img src="docs/screenshots/wavemoth-home-soundwave.png" width="19%" alt="Home with the Sound Wave visualizer">
   <img src="docs/screenshots/wavemoth-search.png" width="19%" alt="Search with genres to browse">
   <img src="docs/screenshots/wavemoth-search-results.png" width="19%" alt="Search results with artists and songs">
   <img src="docs/screenshots/wavemoth-library.png" width="19%" alt="Library as a grid">
@@ -58,6 +58,7 @@ playlists and history live on your phone, not on someone's server.
 
 **Listening**
 - Search songs, artists, albums and playlists, or browse by genre and mood. The **All** tab shows the top results of each kind together
+- When YouTube Music lists a song both uncensored and as a clean edit, search shows the uncensored version
 - Plays in the background and on the lock screen, with media notification controls
 - Best audio quality available (Opus up to 160 kbps), cached as it plays
 - Queue, shuffle and repeat. The queue always shows the order songs will really play in, shuffle included
@@ -71,7 +72,7 @@ playlists and history live on your phone, not on someone's server.
 - Shortcuts to Liked Songs and Downloads
 - A music visualizer that moves with the song that's playing, in six styles you can pick in Settings: Classic, Sound Wave, Rose Gold, LED Meter, Waveform and Prism. It reads the audio inside the app, so it needs no microphone permission
 - Tap the visualizer to play or pause, tap or drag its progress control to seek (a ring on round styles, a straight bar on the others), and tap the song name to open the player
-- Switch at the top between the visualizer and the Album view, which puts the cover, seek bar and playback controls right on Home. Your choice is remembered
+- Tap **Song** at the top to open the full player for the song that's playing
 
 **Downloads**
 - Download any playlist, album or Liked Songs with one tap, or your whole library from Library → ⋮ → Download all songs
@@ -81,7 +82,7 @@ playlists and history live on your phone, not on someone's server.
 **Library**
 - Liked Songs, Downloads, recently played, and your own playlists (create, rename, delete)
 - Sort Liked Songs by date added (newest or oldest first), title, artist or duration. Your choice is remembered
-- Show the library as a list or a grid of covers
+- Show the library as a list or a grid of square tiles
 - Import a playlist from a `.csv` file. Each row is matched on YouTube Music
 - Import a `.csv` file straight into Liked Songs (Liked Songs → ⋮ → Import from file). Songs you already like aren't added twice
 - Export a playlist or Liked Songs as `.csv`
