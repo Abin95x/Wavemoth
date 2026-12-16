@@ -54,10 +54,11 @@ class VisualizerTest {
     }
 
     @Test
-    fun unknownSavedStyleFallsBackToClassic() {
-        assertEquals(VisualizerStyle.Classic, VisualizerStyle.fromName("nope"))
-        assertEquals(VisualizerStyle.Classic, VisualizerStyle.fromName("Spiral"))  // a removed style
-        assertEquals(VisualizerStyle.SoundWave, VisualizerStyle.fromName("SoundWave"))
+    fun defaultAndUnknownSavedStyleIsSoundWave() {
+        assertEquals(VisualizerStyle.SoundWave, VisualizerStyle.fromName(null))  // nothing picked yet
+        assertEquals(VisualizerStyle.SoundWave, VisualizerStyle.fromName("nope"))
+        assertEquals(VisualizerStyle.SoundWave, VisualizerStyle.fromName("Spiral"))  // a removed style
+        assertEquals(VisualizerStyle.Classic, VisualizerStyle.fromName("Classic"))
     }
 
     @Test

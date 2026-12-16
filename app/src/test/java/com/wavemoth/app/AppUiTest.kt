@@ -465,8 +465,8 @@ class AppUiTest {
 
         // The style is picked in Settings and remembered.
         clickDesc("Settings")
-        rule.onNodeWithText("Sound Wave").performScrollTo().performClick(); settle()
-        assertEquals(VisualizerStyle.SoundWave, WavemothApp.instance.settings.visualizerStyle.value)
+        rule.onNodeWithText("Classic").performScrollTo().performClick(); settle()
+        assertEquals(VisualizerStyle.Classic, WavemothApp.instance.settings.visualizerStyle.value)
     }
 
     @Test

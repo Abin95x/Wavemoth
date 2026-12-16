@@ -61,7 +61,7 @@ playlists and history live on your phone, not on someone's server.
 - When YouTube Music lists a song both uncensored and as a clean edit, search shows the uncensored version
 - Plays in the background and on the lock screen, with media notification controls
 - Best audio quality available (Opus up to 160 kbps), cached as it plays
-- Queue, shuffle and repeat. The queue always shows the order songs will really play in, shuffle included
+- Queue, shuffle and repeat. The queue always shows the order songs will really play in, shuffle included. Turning shuffle off puts the queue back in its original order without stopping the song that's playing
 - Play next / add to queue from any song. Added songs go before anything autoplay picked
 - Mini player: tap to open the full player, swipe left or right to skip songs. The cover in the full player swipes the same way
 - Time-synced lyrics from [LRCLIB](https://lrclib.net). Tap a line to jump to it
@@ -70,7 +70,7 @@ playlists and history live on your phone, not on someone's server.
 
 **Home**
 - Shortcuts to Liked Songs and Downloads
-- A music visualizer that moves with the song that's playing, in six styles you can pick in Settings: Classic, Sound Wave, Rose Gold, LED Meter, Waveform and Prism. It reads the audio inside the app, so it needs no microphone permission
+- A music visualizer that moves with the song that's playing, in six styles you can pick in Settings: Sound Wave (the default), Classic, Rose Gold, LED Meter, Waveform and Prism. It reads the audio inside the app, so it needs no microphone permission
 - Tap the visualizer to play or pause, tap or drag its progress control to seek (a ring on round styles, a straight bar on the others), and tap the song name to open the player
 - Tap **Song** at the top to open the full player for the song that's playing
 
@@ -178,7 +178,7 @@ and fake search results, so they don't touch the network.
 | --- | --- |
 | Catalogue and stream URLs ([NewPipeExtractor](https://github.com/TeamNewPipe/NewPipeExtractor)) | `data/YouTubeSource.kt` |
 | Playback service and media session ([Media3](https://developer.android.com/media/media3)) | `playback/PlaybackService.kt` |
-| Shuffle that reorders the queue itself, so the queue shows the real play order | `playback/QueueOrder.kt` |
+| Shuffle that reorders the queue itself, so the queue shows the real play order | `playback/QueueOrder.kt`, `playback/Shuffler.kt` |
 | Where audio comes from: downloads, then the playback cache, then the network | `playback/AudioSources.kt` |
 | Offline downloads (Media3 DownloadManager) | `download/Downloads.kt`, `download/DownloadsService.kt` |
 | Audio fetched in short ranged requests, so YouTube doesn't throttle it | `playback/ChunkedDataSource.kt` |

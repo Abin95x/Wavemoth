@@ -41,7 +41,7 @@ class Settings(context: Context) {
 
     private val _visualizerStyle = MutableStateFlow(VisualizerStyle.fromName(prefs.getString(KEY_VISUALIZER_STYLE, null)))
 
-    /** How the Home visualizer looks. Classic by default. */
+    /** How the Home visualizer looks. Sound Wave by default. */
     val visualizerStyle: StateFlow<VisualizerStyle> = _visualizerStyle.asStateFlow()
 
     fun setVisualizerStyle(style: VisualizerStyle) {

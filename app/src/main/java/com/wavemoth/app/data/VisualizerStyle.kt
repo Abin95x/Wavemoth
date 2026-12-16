@@ -13,6 +13,6 @@ enum class VisualizerStyle(val label: String, val description: String, val progr
     Prism("Prism", "Mirrored bars drifting through every hue", VisualizerProgress.Straight);
 
     companion object {
-        fun fromName(name: String?): VisualizerStyle = entries.firstOrNull { it.name == name } ?: Classic
+        fun fromName(name: String?): VisualizerStyle = entries.firstOrNull { it.name == name } ?: SoundWave
     }
 }
