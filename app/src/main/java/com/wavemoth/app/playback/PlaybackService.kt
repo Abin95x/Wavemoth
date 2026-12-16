@@ -73,6 +73,7 @@ class PlaybackService : MediaSessionService() {
             .build()
         // Never shuffle behind the scenes: shuffle reorders the queue itself (see QueueOrder).
         player.setShuffleOrder(ShuffleOrder.UnshuffledShuffleOrder(0))
+        shuffler = Shuffler(player)
         // Restore before adding listeners, so bringing back the last session isn't treated as a new play.
         app.lastSession.load()?.let { restore(player, it) }
         player.addListener(QueueListener(player))
@@ -199,37 +200,7 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
-    private val shuffler = Shuffler()
-
-    /** Turns shuffle on and off by reordering the queue, without interrupting the current song. */
-    private inner class Shuffler : Player.Listener {
-        /** Song ids in the order they had before shuffle was turned on. */
-        var original: List<String> = emptyList()
-
-        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) {
-            val player = session?.player ?: return
-            val items = (0 until player.mediaItemCount).map { player.getMediaItemAt(it) }
-            if (items.isEmpty()) return
-            val order = if (shuffleModeEnabled) {
-                original = items.map { it.mediaId }
-                QueueOrder.shuffle(items.size, player.currentMediaItemIndex)
-            } else {
-                QueueOrder.restore(items.map { it.mediaId }, original)
-            }
-            reorder(player, items, order)
-        }
-
-        /** Swaps every song except the playing one, so playback carries on untouched. */
-        private fun reorder(player: Player, items: List<MediaItem>, order: List<Int>) {
-            val current = player.currentMediaItemIndex
-            val at = order.indexOf(current)
-            if (at < 0) return
-            player.removeMediaItems(current + 1, items.size)
-            player.removeMediaItems(0, current)
-            player.addMediaItems(0, order.subList(0, at).map { items[it] })
-            player.addMediaItems(order.subList(at + 1, order.size).map { items[it] })
-        }
-    }
+    private lateinit var shuffler: Shuffler
 
     /** Records history, preloads the next song, recovers from expired URLs and autoplays related songs. */
     private inner class QueueListener(private val player: ExoPlayer) : Player.Listener {
